@@ -1,6 +1,4 @@
-// Problem 59: XOR Decryption
-// take in the message to be decrypted and then try keys to decrypt it
-// Then sum the ascii values of the decrypted message
+// Problem 182: RSA Encryption
 
 #include <iostream>
 #include <fstream>
@@ -8,77 +6,38 @@
 
 using namespace std;
 
-// decrypt a message given a key
-string decrypt(vector<int>& message, string input){
-    // turn the input into ascii value key
-    vector<int> key;
-    for (char i : input){
-        key.push_back(static_cast<int>(i));
+bool isPrime(int input){
+    if (input <= 1) return false;
+    if (input == 2||input == 3) return true;
+    if (input%2 == 0 || input%3 == 0) return false;
+    
+    for (int i = 5; i*i<=input; i = i+6){
+        if(i%input == 0 || i%(input+2)==0) return false;
     }
-
-    // take the BITXOR of each value in the message, looping through key values
-    int keySize = key.size();
-    string output = "";
-
-    for (int i = 0; i < message.size(); i++){
-        int out = message[i] ^ key[i % keySize];
-        output += static_cast<char>(out);
-    }
-    return output;
+    return true;
 }
+int main(){
 
-// check if a string contains any words from a list
-bool verify(vector<string>& dict, string message){
-    for (string word : dict){
-        word = " "+word+" ";
-        if (message.find(word) != string::npos){
-            return true;
-        }
+    // make a list of primes below a certain value
+    vector<int> primes;
+    for(int i = 2; i < 50000000; i++){
+        if(isPrime(i)) primes.push_back(i);
     }
-    return false;
-}
 
-int main() {
-    // get in the text from the input and convert it to a list of integers
-    string myText;
-    ifstream myFile("input.txt");
-    while(getline (myFile, myText)){
-        stringstream ss(myText);
-        string next;
-        vector<int> message;
-
-        // a list of words to look for to verify the message
-        vector<string> dict = {"the","have","solve","euler","puzzle","complete","hard"};
-        
-        // split by commas
-        while (getline(ss, next, ',')){
-            message.push_back(stoi(next));
-        }
-
-        // loop through every key and print if solved
-        for (char a : "abcdefghijklmnopqrstuvwxyz"){
-            for (char b : "abcdefghijklmnopqrstuvwxyz"){
-                for (char c : "abcdefghijklmnopqrstuvwxyz"){
-                    string key = string()+a+b+c;
-
-                    if(verify(dict, decrypt(message, key))){
-
-                        // if it is the real message, sum the ascii values of the text
-                        int count = 0;
-                        for (char c : decrypt(message,key)){
-                            count += static_cast<int>(c);
-                        }
-                        cout << count;
-                        return 0;
-                    }
-                }
+    // count composites below a target value
+    int count = 0;
+    int target = 100000000;
+    for(int i = 0; i < primes.size(); i++){
+        for(int j = i; j < primes.size(); j++){
+            if(primes[i]*primes[j]<target){
+                count++;
+                cout<<primes[i]*primes[j]<<endl;
             }
         }
     }
 
-    myFile.close();
+    cout<<count<<"\n";
+
 
     return 0;
 }
-
-// key: exp
