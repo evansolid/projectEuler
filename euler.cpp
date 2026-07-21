@@ -1,75 +1,88 @@
-// Problem 43: Sub-String Divisibility
+// Problem 68, Magic 5-gon Ring
 
 #include <iostream>
 #include <vector>
 #include <cmath>
 #include <sstream>
 #include <iomanip>
+#include <algorithm>
+#include <unordered_set>
 
 using namespace std;
 
+long long check(long long best, int a, int b, int c, int d, int e, int f, int g, int h, int i, int j){
+    string num = to_string(a)+to_string(b)+to_string(c)+
+                 to_string(d)+to_string(c)+to_string(e)+
+                 to_string(f)+to_string(e)+to_string(g)+
+                 to_string(h)+to_string(g)+to_string(i)+
+                 to_string(j)+to_string(i)+to_string(b);
+    unordered_set<int> set = {a,b,c,d,e,f,g,h,i,j};
 
-vector<long long> convert(vector<long long> input, long long divisor, int size){
-    vector<long long> result;
-
-    if(input.size() == 0){
-        cout << "error\n";
-        return {};
+    if (stoll(num)>best && num.size() == 16 && set.size()==10){
+        best = stoll(num);
+        cout << a << b << c << " " << d << c << e << " " << f << e << g << " " <<h<<g<<i<<" "<<j<<i<<b<< "\n";
+        cout << (num) << "\n";
     }
 
+    return best;
+}
 
-    for(long long in : input){
-        // thank you stack overflow
-        std::stringstream ss;
-        ss << std::setw(size) << std::setfill('0') << in;
-        std::string num = ss.str();
+int main(){
+    vector<int> options = {1,2,3,4,5,6,7,8,9,10};
 
-        string i = num.substr(0,2);
+    long long best = 0;
 
-        for(long long j = 0; j < 10; j++){
-            if (num.find('0' + j) == std::string::npos){
-                if ((j*100 + stoi(i)) % divisor == 0){
-                    cout << "adding " << (to_string(j) + num) << "\n";
-                    result.push_back(stoll(to_string(j) + num));
+    for(int a : options){
+        if(a>6) continue;
+        for(int b : options){
+            if (a==b || b==10) continue;
+            for(int c : options){
+                if (a==c || b==c || c==10) continue;
+                int sum = a+b+c;
+                if (sum > c+options[5]+options[6]) continue;
+
+                for(int d : options){
+                    if (a==d || b==d || c==d) continue;
+                    if (a>d) continue;
+
+                    for(int e : options){
+                        for (int it : {a,b,c,d,10}) if(it==e) continue;
+                        if (sum != d+c+e) continue;
+        
+                        for(int f : options){
+                            for (int it : {a,b,c,d,e}) if(it==f) continue;
+                            if(a>f) continue;
+
+                            for(int g : options){
+                                for (int it : {a,b,c,d,e,f,10}) if(it==g) continue;
+                                if (sum != f+e+g) continue;
+
+                                for(int h : options){
+                                    for (int it : {a,b,c,d,e,f,g}) if(it==h) continue;
+                                    if(a>h) continue;
+
+                                    for(int i : options){
+                                        for (int it : {a,b,c,d,e,f,g,h,10}) if(it==i) continue;
+                                        for(int j : options){
+                                            for (int it : {a,b,c,d,e,f,g,h,i}) if(it==j) continue;
+                                            if(sum != h+g+i) continue;
+                                            if(sum != j+i+b) continue;
+                                            if(a>j) continue;
+
+                                            best = check(best, a,b,c,d,e,f,g,h,i,j);
+
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
-    std::cout << result.size() << " " << divisor << "done\n";
 
-    return result;
-};
+    cout << best << "\n";
 
-
-int main(){
-    // find all 3 digit numbers divisible by 17
-
-    vector<long long> result1;
-
-    for(long long i = 100; i<1000; i++){
-        long long digit1 = i / 100;
-        long long digit2 = (i / 10) % 10;
-        long long digit3 = i % 10;
-
-        if (i%17 == 0 && (digit1 != digit2 && digit2 != digit3 && digit1 != digit3)) result1.push_back(i);
-    }
-
-    // find all digits that make it divisible by 13
-    vector<long long> result2 = convert(result1, 13, 3);
-    vector<long long> result3 = convert(result2, 11, 4);
-    vector<long long> result4 = convert(result3, 7,  5);
-    vector<long long> result5 = convert(result4, 5,  6);
-    vector<long long> result6 = convert(result5, 3,  7);
-    vector<long long> result7 = convert(result6, 2,  8);
-    vector<long long> result8 = convert(result7, 1,  9);
-
-
-    long long sum = 0;
-    for (long long i : result8){
-        std::cout << i << "\n";
-        sum += i;
-    }
-    cout << sum;
-
-
+    return 0;
 }
